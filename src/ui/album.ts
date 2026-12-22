@@ -249,6 +249,41 @@ function attachPhotoFallbacks(root: HTMLElement) {
 }
 
 let onResize: (() => void) | null = null;
+let networkPaused = false;
+
+function manualSaveHelp(): string {
+  if (isIOS() && isStandalone()) {
+    return '홈 화면에 추가한 앱에서는 저장 화면이 열리지 않아요. <b>Safari</b>에서 이 사이트에 접속해 로그인한 뒤, 기록장을 열고 다시 시도해 주세요.';
+  }
+  if (isIOS()) {
+    return '저장 화면이 열리지 않으면: Safari 아래쪽 <b>공유 버튼</b>(네모에 화살표) → <b>프린트</b> → 오른쪽 위 <b>공유 버튼</b> → <b>파일에 저장</b>을 눌러 주세요.';
+  }
+  return '저장 화면이 열리지 않으면 브라우저 메뉴의 <b>인쇄</b>(Ctrl+P 또는 ⌘+P)를 눌러 <b>PDF로 저장</b>을 골라 주세요.';
+}
+
+/**
+ * Opens the browser's print sheet. If it doesn't appear (no beforeprint
+ * within a moment: Safari can postpone print() indefinitely, and iOS home
+ * screen apps don't support it at all), shows how to save through the
+ * browser's own menu instead, which renders the same print layout.
+ */
+function printAlbum(root: HTMLElement) {
+  let opened = false;
+  const mark = () => {
+    opened = true;
+  };
+  window.addEventListener('beforeprint', mark, { once: true });
+  window.print();
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', mark);
+    if (opened || !document.body.contains(root)) return;
+    const help = root.querySelector<HTMLElement>('.al-help');
+    if (help) {
+      help.innerHTML = manualSaveHelp();
+      help.classList.add('al-help-alert');
+    }
+  }, 1500);
+}
 
 // The album is pushed as a history entry so a phone's back button closes it
 // instead of leaving the app.
@@ -264,6 +299,10 @@ export function closeAlbum(viaButton = true) {
   if (onResize) window.removeEventListener('resize', onResize);
   onResize = null;
   window.removeEventListener('popstate', onPopState);
+  if (networkPaused) {
+    networkPaused = false;
+    void backend.resumeNetwork?.().catch((err) => console.error(err));
+  }
   if (viaButton && (history.state as { album?: boolean } | null)?.album) history.back();
 }
 
@@ -290,7 +329,7 @@ export async function openAlbum() {
 
   const printBtn = root.querySelector<HTMLButtonElement>('[data-album-print]')!;
   root.querySelector<HTMLButtonElement>('[data-album-close]')!.onclick = () => closeAlbum();
-  printBtn.onclick = () => window.print();
+  printBtn.onclick = () => printAlbum(root);
 
   const body = root.querySelector<HTMLElement>('.al-body')!;
   try {
@@ -307,6 +346,22 @@ export async function openAlbum() {
       printBtn.textContent = total && done < total ? `사진 불러오는 중 ${done}/${total}` : '준비 중…';
     });
     if (!document.body.contains(root)) return;
+    // Everything is on screen now; close the database connection so Safari
+    // doesn't hold back print() (see FirebaseBackend.pauseNetwork). It is
+    // reopened in closeAlbum().
+    try {
+      await backend.pauseNetwork?.();
+      networkPaused = !!backend.pauseNetwork;
+    } catch (err) {
+      console.error(err);
+    }
+    if (!document.body.contains(root)) {
+      if (networkPaused) {
+        networkPaused = false;
+        void backend.resumeNetwork?.().catch((e) => console.error(e));
+      }
+      return;
+    }
     printBtn.disabled = false;
     printBtn.textContent = 'PDF로 저장';
   } catch (err) {

@@ -85,6 +85,10 @@ export interface Backend {
   /** Resolves only anonymous feed photos, keyed by private submission id. Never falls back to originals. */
   getFeedPhotoURLs(submissionIds: string[]): Promise<Record<string, string>>;
 
+  /** Closes the live database connection (Safari postpones window.print() while any request is open). Optional: no-op where there is no connection. */
+  pauseNetwork?(): Promise<void>;
+  resumeNetwork?(): Promise<void>;
+
   /** Defaults to the current semester (constants.ts SEMESTER_ID). A past semesterId can be passed once a semester-switcher UI exists — see the redesign backlog. */
   adminListStudents(semesterId?: string): Promise<UserProfile[]>;
   adminListAllSubmissions(semesterId?: string): Promise<Submission[]>;

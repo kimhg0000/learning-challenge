@@ -12,6 +12,8 @@ import {
 } from 'firebase/auth';
 import {
   initializeFirestore,
+  disableNetwork,
+  enableNetwork,
   persistentLocalCache,
   persistentMultipleTabManager,
   connectFirestoreEmulator,
@@ -483,6 +485,17 @@ export class FirebaseBackend implements Backend {
       : query(base, where('semesterId', '==', SEMESTER_ID), orderBy('createdAt', 'desc'), limit(resultLimit));
     const qs = await getDocs(q);
     return qs.docs.map((d) => ({ id: d.id, ...d.data() }) as FeedPost);
+  }
+
+  // Safari (iOS and macOS) silently postpones window.print() while the page
+  // still has a network request open, and Firestore keeps its connection
+  // open in the background. The 15-week album pauses it while it is on
+  // screen so "PDF로 저장" can actually open the print sheet.
+  async pauseNetwork(): Promise<void> {
+    await disableNetwork(this.db);
+  }
+  async resumeNetwork(): Promise<void> {
+    await enableNetwork(this.db);
   }
 
   async getFeedPhotoURLs(submissionIds: string[]): Promise<Record<string, string>> {
