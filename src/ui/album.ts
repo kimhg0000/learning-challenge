@@ -19,7 +19,7 @@ import { state } from './state';
 const ROOT_ID = 'album-root';
 const IMAGE_WAIT_MS = 25000;
 
-const charSrc = (type: string, stage: number) => `/characters/${safeText(type)}/stage-${Math.max(1, Math.min(5, stage))}.webp`;
+const charSrc = (type: string, stage: number) => `/characters/${safeText(type)}/album-stage-${Math.max(1, Math.min(5, stage))}.webp`;
 const two = (n: number) => String(n).padStart(2, '0');
 
 function semesterLabel(): string {

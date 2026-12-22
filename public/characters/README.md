@@ -34,3 +34,11 @@ To regenerate from a new source sheet: replace
 `_scratch-character-contact-sheet.png` for a quick visual review grid —
 always look at it (and a few full-resolution outputs) before trusting a
 regenerated batch; don't assume a clean script run means clean crops.
+
+## Album copies (`album-stage-{1-5}.webp`)
+
+The printable 15-week album (`src/ui/album.ts`) uses `album-stage-N.webp`:
+the same art with the white background made transparent, built by
+`scripts/make-album-character-assets.py`. The album needs real transparency
+because CSS blend modes/masks were dropped from some browsers' PDF output.
+Re-run that script whenever a `stage-N.webp` changes.

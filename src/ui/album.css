@@ -46,7 +46,8 @@ html.album-open,html.album-open body{overflow:hidden}
 .al-page:last-child{break-after:auto;page-break-after:auto}
 .al-folio{position:absolute;bottom:10mm;left:0;right:0;text-align:center;font-family:var(--serif);font-size:10px;color:var(--ink-3);letter-spacing:.2em}
 .al-eyebrow{font-size:10.5px;letter-spacing:.28em;color:var(--ink-3);font-weight:600}
-.al-char{mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%)}
+/* Characters use pre-cut transparent images (album-stage-N.webp). Blend modes and masks were dropped by some browsers' PDF output, so the album uses neither. */
+
 .al-nw{white-space:nowrap}
 
 /* cover */

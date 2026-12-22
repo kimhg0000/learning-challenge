@@ -144,7 +144,7 @@ describe('renderAlbumPages', () => {
       referenceNow: afterEnd,
     });
     const html = renderAlbumPages(m);
-    expect(html).toContain('/characters/panda/stage-1.webp');
+    expect(html).toContain('/characters/panda/album-stage-1.webp');
     expect(html).not.toMatch(/\/characters\/(rabbit|fox|otter)\//);
     expect(html).not.toContain('<img src=x');
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
