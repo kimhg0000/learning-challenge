@@ -20,6 +20,9 @@ const ROOT_ID = 'album-root';
 const IMAGE_WAIT_MS = 25000;
 
 const charSrc = (type: string, stage: number) => `/characters/${safeText(type)}/album-stage-${Math.max(1, Math.min(5, stage))}.webp`;
+// Notebook lines are real bordered elements, not a CSS gradient: iOS writes the
+// transparent part of a gradient into PDFs as solid black.
+const RULES = `<div class="al-rules" aria-hidden="true">${'<i></i>'.repeat(40)}</div>`;
 const two = (n: number) => String(n).padStart(2, '0');
 
 function semesterLabel(): string {
@@ -90,10 +93,10 @@ function weekMarkup(w: AlbumWeek, index: number, solo: boolean): string {
   const num = `<div class="al-wk-num"><small>WEEK</small>${two(w.week)}</div>`;
   const alt = index % 2 === 1 ? ' alt' : '';
   if (w.status !== 'done') {
-    return `<div class="al-week missed${alt}"><div><div class="al-ph-empty">이번 주는<br>쉬어 간 주</div></div><div class="al-week-r">${num}<div class="al-wk-meta"><span>${safeText(w.rangeLabel)}</span></div><div class="al-note"><span class="lab">메모</span><div class="body">인증하지 못한 주예요. 쉬어 간 주도 기록의 일부입니다.</div></div></div></div>`;
+    return `<div class="al-week missed${alt}"><div><div class="al-ph-empty">이번 주는<br>쉬어 간 주</div></div><div class="al-week-r">${num}<div class="al-wk-meta"><span>${safeText(w.rangeLabel)}</span></div><div class="al-note"><span class="lab">메모</span><div class="body">인증하지 못한 주예요. 쉬어 간 주도 기록의 일부입니다.${RULES}</div></div></div></div>`;
   }
   const stamp = w.punctual ? '<div class="al-wk-stamp"><div class="al-stamp">정시<br>실천</div></div>' : '';
-  const note = `<div class="al-note"><span class="lab">이번 주 성찰</span><div class="body">${safeText(w.reflection)}</div></div>`;
+  const note = `<div class="al-note"><span class="lab">이번 주 성찰</span><div class="body">${safeText(w.reflection)}${RULES}</div></div>`;
   return `<div class="al-week${alt}${solo ? ' solo' : ''}" data-week="${w.week}">
   <div><div class="al-polaroid"><span class="al-tape"></span>${photoMarkup(w)}<div class="al-cap"><span>Week ${w.week}</span><span>${safeText(w.shortDateLabel)}</span></div></div></div>
   <div class="al-week-r">${stamp}${num}
@@ -117,7 +120,7 @@ function overviewPage(m: AlbumModel, folio: number): string {
   <div class="al-title" style="margin-bottom:7mm"><div class="al-eyebrow">15 WEEKS AT A GLANCE</div><h2>한눈에 보는 15주</h2></div>
   <div class="al-grid">${cells}</div>
   <div class="al-legend"><span><i></i>정시 실천 배지</span><span style="color:var(--ink-3)">점선 칸: 인증하지 못한 주</span></div>
-  <div class="al-letter"><h3>15주를 마친 나에게</h3><p>인쇄해서 직접 적어 보세요.</p><div class="lines"></div></div>
+  <div class="al-letter"><h3>15주를 마친 나에게</h3><p>인쇄해서 직접 적어 보세요.</p><div class="lines">${RULES}</div></div>
   <div class="al-end"><img class="al-char" src="${charSrc(m.characterType, m.growth.stage)}" alt=""><p>한 주 한 주 쌓아 온 시간이<br>이 기록장 안에 남아 있어요.</p></div>
   <div class="al-folio">${folio}</div>
 </section>`;
@@ -149,6 +152,11 @@ export function renderAlbumPages(m: AlbumModel): string {
 
 function isIOS(): boolean {
   return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+/** Safari on any device, and every iOS browser (all WebKit): these force paper margins onto printed pages. */
+function printsWithForcedMargins(): boolean {
+  return isIOS() || (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|Android/.test(navigator.userAgent));
 }
 
 function isStandalone(): boolean {
@@ -314,7 +322,7 @@ export async function openAlbum() {
 
   const root = document.createElement('div');
   root.id = ROOT_ID;
-  root.className = 'album-root';
+  root.className = printsWithForcedMargins() ? 'album-root al-short' : 'album-root';
   root.innerHTML = `<div class="al-toolbar">
     <div class="al-toolbar-row"><div class="al-toolbar-title">나의 15주 기록장</div>
       <button type="button" class="al-btn al-btn-primary" data-album-print disabled>준비 중…</button>

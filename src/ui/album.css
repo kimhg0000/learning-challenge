@@ -43,7 +43,7 @@ html.album-open,html.album-open body{overflow:hidden}
 
 /* ---------- page ---------- */
 .al-page{width:210mm;height:297mm;margin:0 auto 18px;position:relative;overflow:hidden;background:var(--paper);
-  background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:6px 6px;
+  background-image:radial-gradient(#EFE8DB 1px,#F5EFE3 1px);background-size:6px 6px;
   padding:22mm 18mm 20mm;box-shadow:0 10px 40px rgba(0,0,0,.18);break-after:page;page-break-after:always}
 .al-page:last-child{break-after:auto;page-break-after:auto}
 .al-folio{position:absolute;bottom:10mm;left:0;right:0;text-align:center;font-family:var(--serif);font-size:10px;color:var(--ink-3);letter-spacing:.2em}
@@ -99,7 +99,7 @@ html.album-open,html.album-open body{overflow:hidden}
 .al-stage b{display:block;font-family:var(--serif);font-size:12.5px}
 .al-stage span{font-size:10.5px;color:var(--ink-2)}
 .al-stage.now b{color:var(--forest)}
-.al-now-tag{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;font-size:9.5px;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.al-stage .al-now-tag{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;font-size:9.5px;padding:3px 8px;border-radius:99px;white-space:nowrap}
 
 /* 15-week ribbon */
 .al-ribbon{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
@@ -132,12 +132,16 @@ html.album-open,html.album-open body{overflow:hidden}
 .al-wk-meta i{font-style:normal;color:var(--ink-3)}
 .al-wk-goal{font-size:11.5px;color:var(--ink-2);line-height:1.55;background:var(--paper-2);border-radius:4px;padding:8px 11px;margin-bottom:12px}
 .al-note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 10px;font-family:var(--serif);font-size:13.5px}
-.al-note .body{line-height:28px;min-height:84px;white-space:pre-line;overflow-wrap:anywhere;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(176,160,130,.32) 27px 28px)}
+.al-note .body{position:relative;line-height:28px;min-height:84px;white-space:pre-line;overflow-wrap:anywhere}
 .al-note .lab{font-family:var(--sans);font-size:10px;letter-spacing:.2em;color:var(--ink-3);font-weight:600;display:block;line-height:1;margin-bottom:8px}
+.al-rules{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.al-rules i{display:block;height:28px;border-bottom:1px solid #E5DECF}
+.al-note.dense .al-rules i{height:24px}
+.al-note.denser .al-rules{display:none}
 .al-note.dense{font-size:12.5px}
-.al-note.dense .body{line-height:24px;background-image:repeating-linear-gradient(to bottom,transparent 0 23px,rgba(176,160,130,.32) 23px 24px)}
+.al-note.dense .body{line-height:24px}
 .al-note.denser{font-size:11.5px}
-.al-note.denser .body{line-height:20px;background-image:none}
+.al-note.denser .body{line-height:20px}
 .al-wk-stamp{position:absolute;right:0;top:4px}
 .al-stamp{width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;text-align:center;position:relative;
   font-family:var(--serif);font-weight:700;font-size:11px;line-height:1.25;transform:rotate(12deg);background:rgba(243,228,191,.55)}
@@ -159,10 +163,16 @@ html.album-open,html.album-open body{overflow:hidden}
 .al-letter{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 22px}
 .al-letter h3{font-family:var(--serif);font-size:16px;margin-bottom:6px}
 .al-letter p{font-size:11.5px;color:var(--ink-2);margin-bottom:10px}
-.al-letter .lines{height:84px;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(176,160,130,.35) 27px 28px)}
+.al-letter .lines{position:relative;height:84px}
 .al-end{display:flex;align-items:center;gap:14px;margin-top:7mm}
 .al-end img{width:30mm;height:30mm;object-fit:contain}
 .al-end p{font-family:var(--serif);font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+
+/* Safari/iOS keep their own paper margins, leaving about 287mm of height at this
+   width. A full 297mm page spilled onto a second sheet, doubling the PDF. */
+.al-short .al-page{height:278mm;padding-top:14mm;padding-bottom:14mm}
+.al-short .al-cover{padding-top:28mm}
+.al-short .al-folio{bottom:6mm}
 
 /* ---------- print ---------- */
 @page{size:A4;margin:0}
