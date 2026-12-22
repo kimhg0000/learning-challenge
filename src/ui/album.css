@@ -1,0 +1,174 @@
+/*
+ * "나의 15주 기록장" : printable A4 album (see ui/album.ts).
+ * Only loaded when a student opens the album (dynamic import), so none of
+ * this, nor its fonts, is part of the everyday app bundle or the PWA
+ * precache (woff/woff2 are not in workbox globPatterns).
+ * Fonts are self-hosted from npm packages (no third-party font CDN), and use
+ * unicode-range subsets so a phone only downloads the glyphs actually printed.
+ */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/noto-serif-kr/400.css';
+@import '@fontsource/noto-serif-kr/700.css';
+
+.album-root{
+  --paper:#F5EFE3; --paper-2:#EFE6D4; --card:#FFFDF8;
+  --ink:#2A2520; --ink-2:#6E6457; --ink-3:#A39887; --line:#DCCFB8;
+  --forest:#3D5A3C; --gold:#B07D12; --gold-soft:#F3E4BF;
+  --serif:'Noto Serif KR',serif;
+  --sans:'Pretendard Variable','Pretendard','Noto Sans KR',sans-serif;
+  position:fixed;inset:0;z-index:500;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  background:#cfc6b6;color:var(--ink);font-family:var(--sans);word-break:keep-all;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+html.album-open,html.album-open body{overflow:hidden}
+.album-root *{box-sizing:border-box;margin:0;padding:0}
+
+/* ---------- toolbar (screen only) ---------- */
+.al-toolbar{position:sticky;top:0;z-index:5;background:rgba(42,37,32,.94);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;flex-direction:column;gap:8px;font-family:var(--sans)}
+.al-toolbar-row{display:flex;align-items:center;gap:8px;max-width:820px;margin:0 auto;width:100%}
+.al-toolbar-title{flex:1;font-weight:700;font-size:15px;min-width:0}
+.al-btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.al-btn-primary{background:#F3E4BF;color:#2A2520}
+.al-btn-primary:disabled{opacity:.55;cursor:default}
+.al-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.al-help{max-width:820px;margin:0 auto;width:100%;font-size:12px;line-height:1.55;color:rgba(255,255,255,.78)}
+.al-help b{color:#F3E4BF;font-weight:700}
+.al-status{padding:60px 20px;text-align:center;color:var(--ink-2);font-size:14px;line-height:1.7}
+
+/* Pages are real A4 (794px wide at 96dpi). On a narrow phone they are scaled down with zoom (set from JS). */
+.al-pages{width:210mm;margin:0 auto;padding:16px 0 40px}
+
+/* ---------- page ---------- */
+.al-page{width:210mm;height:297mm;margin:0 auto 18px;position:relative;overflow:hidden;background:var(--paper);
+  background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:6px 6px;
+  padding:22mm 18mm 20mm;box-shadow:0 10px 40px rgba(0,0,0,.18);break-after:page;page-break-after:always}
+.al-page:last-child{break-after:auto;page-break-after:auto}
+.al-folio{position:absolute;bottom:10mm;left:0;right:0;text-align:center;font-family:var(--serif);font-size:10px;color:var(--ink-3);letter-spacing:.2em}
+.al-eyebrow{font-size:10.5px;letter-spacing:.28em;color:var(--ink-3);font-weight:600}
+.al-char{mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%)}
+.al-nw{white-space:nowrap}
+
+/* cover */
+.al-cover{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:34mm}
+.al-cover .al-frame{position:absolute;inset:10mm;border:1px solid var(--line);border-radius:4px;pointer-events:none}
+.al-cover .al-frame::after{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:2px}
+.al-cover h1{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1.25;margin:14px 0 10px;letter-spacing:-.01em}
+.al-cover .al-sub{font-family:var(--serif);font-size:15px;color:var(--ink-2)}
+.al-cover .al-hero{width:96mm;height:96mm;object-fit:contain;margin:12mm 0 6mm}
+.al-cover .al-name{font-family:var(--serif);font-size:22px;font-weight:700}
+.al-cover .al-meta{font-size:12px;color:var(--ink-2);margin-top:6px;letter-spacing:.04em}
+.al-cover .al-course{position:absolute;bottom:22mm;left:0;right:0;font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.al-stats{display:flex;margin-top:12mm;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.al-stats div{padding:12px 22px;min-width:40mm}
+.al-stats div+div{border-left:1px solid var(--line)}
+.al-stats b{display:block;font-family:var(--serif);font-size:26px;font-weight:700;color:var(--forest)}
+.al-stats b small{font-size:14px}
+.al-stats span{font-size:11px;color:var(--ink-2)}
+
+/* section titles */
+.al-title{margin-bottom:10mm}
+.al-title h2{font-family:var(--serif);font-size:28px;font-weight:700;margin-top:6px}
+.al-title p{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+
+/* goals */
+.al-goals{display:flex;flex-direction:column;gap:14px;margin-bottom:14mm}
+.al-goal{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px 16px 22px;position:relative}
+.al-goal::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--forest)}
+.al-goal.old{opacity:.78}
+.al-goal.old::before{background:var(--ink-3)}
+.al-goal .v{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--forest)}
+.al-goal.old .v{color:var(--ink-3)}
+.al-goal .t{font-family:var(--serif);font-size:16px;line-height:1.55;margin:6px 0}
+.al-goal .s{font-size:11.5px;color:var(--ink-2)}
+.al-goals.compact{gap:10px}
+.al-goals.compact .al-goal{padding:11px 16px 11px 20px}
+.al-goals.compact .al-goal .t{font-size:14px;margin:4px 0}
+
+/* growth */
+.al-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;position:relative;padding-top:4px}
+.al-stages::before{content:"";position:absolute;left:8%;right:8%;bottom:58px;border-top:1.5px dashed var(--line)}
+.al-stage{text-align:center;position:relative}
+.al-stage img{width:100%;max-width:32mm;aspect-ratio:1/1;object-fit:contain}
+.al-stage .dot{width:11px;height:11px;border-radius:50%;background:var(--forest);margin:6px auto 8px;box-shadow:0 0 0 4px var(--paper)}
+.al-stage.locked img{filter:grayscale(1);opacity:.28}
+.al-stage.locked .dot{background:var(--line)}
+.al-stage b{display:block;font-family:var(--serif);font-size:12.5px}
+.al-stage span{font-size:10.5px;color:var(--ink-2)}
+.al-stage.now b{color:var(--forest)}
+.al-now-tag{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;font-size:9.5px;padding:3px 8px;border-radius:99px;white-space:nowrap}
+
+/* 15-week ribbon */
+.al-ribbon{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
+.al-rb{text-align:center;font-size:10px;color:var(--ink-2)}
+.al-rb i{aspect-ratio:1/1;border-radius:50%;background:var(--forest);margin-bottom:5px;display:grid;place-items:center;color:#fff;font-style:normal;font-family:var(--serif);font-size:11px;font-weight:700}
+.al-rb.p i{background:var(--gold)}
+.al-rb.m i{background:transparent;border:1.2px dashed var(--ink-3);color:var(--ink-3)}
+.al-rb.u i{background:transparent;border:1.2px dashed var(--line);color:var(--line)}
+.al-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:10.5px;color:var(--ink-2);margin:12px 0 9mm}
+.al-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:5px;vertical-align:-1px}
+.al-legend i.f{background:var(--forest)}
+.al-legend i.m{background:transparent;border:1.2px dashed var(--ink-3)}
+
+/* week spreads */
+.al-week{display:grid;grid-template-columns:78mm 1fr;gap:10mm;height:118mm;align-items:start}
+.al-week + .al-week{margin-top:12mm;padding-top:10mm;border-top:1px dashed var(--line)}
+.al-week.solo{height:auto;row-gap:9mm}
+.al-week.solo .al-note{grid-column:1 / -1}
+.al-polaroid{background:#fff;padding:9px 9px 34px;box-shadow:0 2px 3px rgba(60,40,20,.08),0 12px 24px rgba(60,40,20,.12);position:relative;transform:rotate(-2.2deg);margin-top:6px}
+.al-week.alt .al-polaroid{transform:rotate(1.8deg)}
+.al-ph{aspect-ratio:3/4;width:100%;overflow:hidden;position:relative;background:var(--paper-2)}
+.al-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.al-ph-fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--serif);font-size:12px;line-height:1.6;color:var(--ink-3);padding:10px}
+.al-cap{position:absolute;bottom:9px;left:12px;right:12px;font-family:var(--serif);font-size:12px;color:var(--ink-2);display:flex;justify-content:space-between}
+.al-tape{position:absolute;z-index:1;top:-11px;left:50%;width:64px;height:22px;transform:translateX(-50%) rotate(-4deg);background:rgba(214,196,150,.62);box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.al-week-r{position:relative;min-width:0}
+.al-wk-num{font-family:var(--serif);font-size:54px;font-weight:700;line-height:1;color:var(--ink)}
+.al-wk-num small{font-size:13px;font-weight:400;letter-spacing:.22em;color:var(--ink-3);display:block;margin-bottom:6px}
+.al-wk-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0;font-size:11.5px;color:var(--ink-2)}
+.al-wk-meta i{font-style:normal;color:var(--ink-3)}
+.al-wk-goal{font-size:11.5px;color:var(--ink-2);line-height:1.55;background:var(--paper-2);border-radius:4px;padding:8px 11px;margin-bottom:12px}
+.al-note{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 10px;font-family:var(--serif);font-size:13.5px}
+.al-note .body{line-height:28px;min-height:84px;white-space:pre-line;overflow-wrap:anywhere;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(176,160,130,.32) 27px 28px)}
+.al-note .lab{font-family:var(--sans);font-size:10px;letter-spacing:.2em;color:var(--ink-3);font-weight:600;display:block;line-height:1;margin-bottom:8px}
+.al-note.dense{font-size:12.5px}
+.al-note.dense .body{line-height:24px;background-image:repeating-linear-gradient(to bottom,transparent 0 23px,rgba(176,160,130,.32) 23px 24px)}
+.al-note.denser{font-size:11.5px}
+.al-note.denser .body{line-height:20px;background-image:none}
+.al-wk-stamp{position:absolute;right:0;top:4px}
+.al-stamp{width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;text-align:center;position:relative;
+  font-family:var(--serif);font-weight:700;font-size:11px;line-height:1.25;transform:rotate(12deg);background:rgba(243,228,191,.55)}
+.al-stamp::before{content:"";position:absolute;inset:4px;border:1px dashed var(--gold);border-radius:50%}
+.al-week.missed .al-ph-empty{aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:2px;display:grid;place-items:center;color:var(--ink-3);font-family:var(--serif);font-size:13px;text-align:center;line-height:1.7;margin-top:6px;background:rgba(255,253,248,.5)}
+.al-week.missed .al-wk-num{color:var(--ink-3)}
+.al-week.missed .al-note{color:var(--ink-3)}
+
+/* overview */
+.al-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px}
+.al-cell{background:#fff;padding:4px 4px 18px;box-shadow:0 1px 2px rgba(60,40,20,.1);position:relative}
+.al-cell:nth-child(3n){transform:rotate(1.2deg)}
+.al-cell:nth-child(4n){transform:rotate(-1.4deg)}
+.al-cell .al-ph{aspect-ratio:1/1}
+.al-cell span{position:absolute;bottom:3px;left:6px;font-family:var(--serif);font-size:9.5px;color:var(--ink-2)}
+.al-cell em{position:absolute;bottom:4px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.al-cell.off{background:transparent;box-shadow:none;border:1.2px dashed var(--line);transform:none}
+.al-cell.off .blank{aspect-ratio:1/1;display:grid;place-items:center;color:var(--ink-3);font-size:10px}
+.al-letter{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 22px}
+.al-letter h3{font-family:var(--serif);font-size:16px;margin-bottom:6px}
+.al-letter p{font-size:11.5px;color:var(--ink-2);margin-bottom:10px}
+.al-letter .lines{height:84px;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(176,160,130,.35) 27px 28px)}
+.al-end{display:flex;align-items:center;gap:14px;margin-top:7mm}
+.al-end img{width:30mm;height:30mm;object-fit:contain}
+.al-end p{font-family:var(--serif);font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:0}
+@media print{
+  /* padding/margin reset matters: the app's wide-screen rule gives body 22px of padding, which pushed every page down and printed blank sheets. */
+  html.album-open,html.album-open body{background:none!important;overflow:visible!important;height:auto!important;min-height:0!important;display:block!important;padding:0!important;margin:0!important}
+  html.album-open body > :not(.album-root){display:none!important}
+  .album-root{position:static;overflow:visible;background:none;inset:auto}
+  .al-toolbar{display:none!important}
+  .al-pages{zoom:1!important;width:auto;padding:0;margin:0}
+  .al-page{margin:0;box-shadow:none}
+}

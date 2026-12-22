@@ -23,6 +23,18 @@ initInstructorFeedEvents();
 initProfileEvents();
 initPrivacyConsentEvents();
 
+// "나의 15주 기록장" is loaded on demand so its CSS and fonts never weigh on
+// the everyday app (or the PWA precache) until a student actually opens it.
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element) || !e.target.closest('[data-open-album]')) return;
+  import('./ui/album')
+    .then(({ openAlbum }) => openAlbum())
+    .catch((err) => {
+      console.error(err);
+      toast('기록장을 열지 못했습니다. 앱을 새로고침한 뒤 다시 시도해주세요.', 'error');
+    });
+});
+
 if ('serviceWorker' in navigator) {
   import('virtual:pwa-register')
     .then(({ registerSW }) => {

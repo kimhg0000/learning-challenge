@@ -32,6 +32,10 @@ export default defineConfig({
         // and are never intercepted by this service worker, so student
         // data is never cached or served stale by the PWA layer.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // The 15-week album's stylesheet is mostly @font-face rules; it is
+        // fetched only when a student opens the album (which needs the
+        // network for photos anyway), so keep it out of every install.
+        globIgnores: ['**/album-*.css'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,

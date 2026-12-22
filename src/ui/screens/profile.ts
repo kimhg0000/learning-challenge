@@ -38,6 +38,7 @@ export function renderProfile() {
   els.editGoalBtn.classList.toggle('hidden', instructor);
   els.goalHistoryBtn.classList.toggle('hidden', instructor);
   els.editProfileBtn.classList.toggle('hidden', instructor);
+  document.getElementById('profile-album-section')?.classList.toggle('hidden', instructor);
   if (!instructor) els.goalHistoryCount.textContent = `v${profile.currentGoalVersion || 1}`;
 }
 
